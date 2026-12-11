@@ -1,0 +1,33 @@
+name: PC Virtual AnyDesk
+
+on:
+  workflow_dispatch:
+
+jobs:
+  pc-virtual:
+    runs-on: windows-latest
+    timeout-minutes: 360   # limite máximo do GitHub (6h)
+
+    steps:
+      - name: Baixar e instalar o AnyDesk
+        shell: powershell
+        run: |
+          Invoke-WebRequest -Uri "https://download.anydesk.com/AnyDesk.exe" -OutFile "$env:TEMP\AnyDesk.exe"
+          & "$env:TEMP\AnyDesk.exe" --install "C:\Program Files (x86)\AnyDesk" --start-with-win --silent
+          Start-Sleep -Seconds 15
+
+      - name: Definir senha de acesso e mostrar o ID
+        shell: cmd
+        env:
+          ANYDESK_PASSWORD: ${{ secrets.ANYDESK_PASSWORD }}
+        run: |
+          cd "C:\Program Files (x86)\AnyDesk"
+          echo %ANYDESK_PASSWORD% | AnyDesk.exe --set-password
+          for /f "delims=" %%i in ('AnyDesk.exe --get-id') do echo ID DO ANYDESK: %%i
+
+      - name: Manter o PC ligado
+        shell: powershell
+        run: |
+          Write-Host "PC ativo. Conecte pelo AnyDesk usando o ID mostrado acima."
+          Start-Sleep -Seconds 21000
+          
